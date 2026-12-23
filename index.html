@@ -56,9 +56,12 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
     <div id="msg" role="status" hidden></div>
   </section>
   <button class="b" id="snd2">Sound on</button>
+  <button id="start"><span>Tap to start</span></button>
 </main>
 
 <style>
+#start{position:fixed;inset:0;display:grid;place-items:center;padding-top:22vh;background:none;border:0;cursor:pointer}#start[hidden]{display:none}#start span{background:var(--sun);border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:14px 34px 16px;font:400 clamp(26px,5vw,42px)/1.1 Chango,sans-serif;color:var(--ink);animation:pulse 1.03s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#start span{animation:none}}
+.splash #setup,.splash #snd2{visibility:hidden}
 #snd2{position:fixed;right:16px;bottom:16px}@media(max-width:760px),(max-height:620px){#snd2{position:static}}
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
 #lv{position:absolute;left:14px;top:12px;display:grid;gap:8px;justify-items:start}
@@ -106,5 +109,5 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
   <div id="mkm" role="status"></div><div id="mkb"><button class="q" id="mkl" aria-label="Scroll left">&lsaquo;</button><div id="mkp"></div><button class="q" id="mkr" aria-label="Scroll right">&rsaquo;</button></div></div>
 <div id="mko" hidden><div><b style="font-size:20px">Copy this code for your friends</b><textarea id="mkot" readonly aria-label="Level code"></textarea><button class="b go" id="mkoc">Done</button></div></div>
 
-<script src="levels.js"></script><script src="sim.js"></script><script src="modes.js"></script><script src="render.js"></script><script src="modes-draw.js"></script><script src="maker.js"></script><script src="net.js"></script><script src="audio.js"></script><script src="main.js"></script>
+<script src="levels.js?v=3"></script><script src="sim.js?v=3"></script><script src="modes.js?v=3"></script><script src="render.js?v=3"></script><script src="modes-draw.js?v=3"></script><script src="maker.js?v=3"></script><script src="net.js?v=3"></script><script src="audio.js?v=3"></script><script src="main.js?v=3"></script>
 </body></html>

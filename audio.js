@@ -80,7 +80,7 @@ const Snd = {
       lead: ['b-b---9-7---9---c---b-9-7-------', 'a-a---8-a---c---b---a-8-b-------', 'b-b---9-7---9-b-e---c-b-c-------', 'c-c---a-8---a-c-d-b-a-8-7-------'], b2: ['e-----c---a---c-d-----b---8-----', 'b-----9-b---d---c---b-9-7-------'],
       bass: 'x--x--o-x--x-oo-', kick: 'x-----x---x--x--', hat: 'x-xxx-xxx-xxx-xx', stab: '----x--x----x---', inst: 'blob', clones: [0, 2, -5, 7] },
   ],
-  seq() { const a = this.a; if (!a || a.state !== 'running' || !this.on) return; if (this.cur !== this.area) { this.cur = this.area; this.st = 0; this.nx = Math.max(this.nx, a.currentTime + .1); } if (this.nx < a.currentTime - .3) this.nx = a.currentTime + .05; while (this.nx < a.currentTime + .22) this.stepAt(this.st++); },
+  seq() { const a = this.a; if (!a || a.state !== 'running' || !this.on) return; if (this.cur !== this.area) { this.cur = this.area; this.st = 0; this.mu.gain.value = this.area === this.TITLE ? .6 : .34; this.nx = Math.max(this.nx, a.currentTime + .1); } if (this.nx < a.currentTime - .3) this.nx = a.currentTime + .05; while (this.nx < a.currentTime + .22) this.stepAt(this.st++); },
   stepAt(i) {
     const S = this.SONGS[this.area], s16 = 60 / S.bpm / 4, b = i % 16, bar = Math.floor(i / 16), t = this.nx + (i % 2 ? s16 * S.sw : 0); this.nx += s16; if (b === 0) this.dl.delayTime.value = Math.min(.95, s16 * 3);
     const M = this.mu, hz = n => 440 * 2 ** ((n - 69) / 12), V = o => this.v(Object.assign({ t, to: M }, o)), part = Math.floor(bar / 8) % 4, sect = S.clones ? part : Math.floor(bar / 4) % 4, chord = (S.chB && part === 2 ? S.chB : S.ch)[bar % 4], fill = bar % 8 === 7, on = (p, c = 'x') => p[b] === c, intro = bar < (S.clones ? 0 : 2); // form: A A B A, with lighter first bars

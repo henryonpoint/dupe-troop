@@ -131,7 +131,10 @@ $('mapb').onclick = openMap; $('mapx').onclick = () => $('map').hidden = true; $
 const sndText = () => { for (const k of ['snd', 'snd2']) $(k).textContent = Snd.on ? 'Sound on' : 'Sound off'; };
 $('snd').onclick = $('snd2').onclick = () => { Snd.mute(Snd.on); Snd.start(); sndText(); store.set('mute', !Snd.on); }; if (store.get('mute', false)) Snd.mute(true); sndText();
 // Browsers hold sound back until the first tap or key, so the home screen theme starts on whichever comes first.
-for (const k of ['pointerdown', 'pointerup', 'keydown']) addEventListener(k, () => { if (!document.hidden) Snd.start(); }, true);
+for (const k of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(k, () => { if (!document.hidden) Snd.start(); }, true);
+const enter = () => { $('start').hidden = true; $('title').classList.remove('splash'); };
+$('title').classList.add('splash'); $('start').onclick = () => { Snd.start(); enter(); Snd.fx({ k: 'split' }); }; addEventListener('keydown', e => { if (!$('start').hidden) { e.preventDefault(); Snd.start(); enter(); } }, true);
+setTimeout(() => { if (Snd.a && Snd.a.state === 'running') enter(); }, 400); // some browsers let the theme play straight away
 Snd.start(); document.addEventListener('visibilitychange', () => { if (Snd.a) document.hidden ? Snd.a.suspend() : Snd.a.resume(); });
 
 // ---- main loop
