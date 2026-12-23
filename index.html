@@ -55,9 +55,11 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
       <input id="nm" maxlength="10" placeholder="Your name" aria-label="Player name" autocomplete="off" spellcheck="false"></div>
     <div id="msg" role="status" hidden></div>
   </section>
+  <button class="b" id="snd2">Sound on</button>
 </main>
 
 <style>
+#snd2{position:fixed;right:16px;bottom:16px}@media(max-width:760px),(max-height:620px){#snd2{position:static}}
 #hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
 #lv{position:absolute;left:14px;top:12px;display:grid;gap:8px;justify-items:start}
 .chip{background:var(--pan);border:4px solid var(--ink);border-radius:18px;padding:6px 14px;font:400 21px/1.05 Chango,sans-serif}.chip small{display:block;font:800 15px/1.2 'Baloo 2',sans-serif}

@@ -1,6 +1,6 @@
 // All sound is synthesised on the spot, no files. A small band (drums, bass, chords, lead) plays a different song per area.
 const Snd = {
-  on: true, area: 0,
+  on: true, area: 7, TITLE: 7,
   start() {
     if (this.a) { if (this.a.state !== 'running') this.a.resume(); return; }
     try { this.build(new (window.AudioContext || webkitAudioContext)()); this.nx = this.a.currentTime + .15; this.st = 0; setInterval(() => this.seq(), 50); } catch (e) {}
@@ -13,6 +13,7 @@ const Snd = {
     // short room for space
     const ir = a.createBuffer(2, a.sampleRate * 1.1, a.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / q.length, 3.2); }
     const rv = this.rv = a.createConvolver(); rv.buffer = ir; rv.connect(G(.5, this.m)); this.sfxR = G(.07, rv); this.sfx.connect(this.sfxR); this.muR = G(.3, rv);
+    this.pan = [0, -.55, .55, -.25].map(v => { const p = a.createStereoPanner ? a.createStereoPanner() : a.createGain(); if (p.pan) p.pan.value = v; p.connect(this.mu); return p; });
     // tempo echo for the lead
     const dl = this.dl = a.createDelay(1), fb = G(.32, dl), lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; dl.connect(lp); lp.connect(fb); lp.connect(this.mu);
   },
@@ -74,11 +75,15 @@ const Snd = {
     { bpm: 118, key: 50, sw: 0, scale: [0, 2, 3, 5, 7, 8, 11], ch: [[0, 3, 7, 12], [0, 3, 7, 12], [5, 8, 12, 17], [7, 11, 14, 17]], lead: ['7-9-b---7-9-b---c-b-9-8-7-------', '4-7-9---4-7-9---b-9-8-7-6-------'], b2: ['e-d-e---b-9-b---c-b-c-e-d---b---'], bass: 'x-o-x-o-x-o-x-o-', kick: 'x---x---x---x---', hat: 'xxx-xxx-xxx-xxxx', stab: '--x---x---x---x-', inst: 'pluck' },
     { bpm: 126, key: 49, sw: .2, scale: [0, 2, 4, 6, 7, 9, 11], ch: [[0, 4, 7, 11], [2, 6, 9, 12], [0, 4, 7, 11], [-3, 1, 4, 7]], lead: ['4-6-7-9-7-6-4---b---9-7-6-7----', '7-9-b-9-7-6-4---2-4-6-4-2-------'], b2: ['e--b--9-7-9-b---e--b--g-e-------'], bass: 'x---x-x-o---x-x-', kick: 'x-----x---x-----', hat: 'x-xxx-x-x-xxx-x-', stab: '--x---x---x--x--', arp: 1, inst: 'whistle' },
     { bpm: 140, key: 45, sw: 0, scale: [0, 2, 3, 5, 7, 8, 11], ch: [[0, 3, 7, 12], [0, 3, 7, 12], [1, 5, 8, 13], [-1, 2, 5, 8]], lead: ['7---7-9-a---9-7---7-9-b-c-b-a---', '4---4-5-7---5-4---6-7-9-b-9-----'], b2: ['e---e-d-c---b-9---b-c-e---------'], bass: 'xxoxxxoxxxoxxoxo', kick: 'x---x---x---x-x-', hat: '--x---x---x---xx', stab: 'x-----x---x-----', inst: 'brass' },
+    // Home screen. One blob sings the hook, then a clone joins in harmony every eight bars until the whole troop is singing.
+    { bpm: 116, key: 48, sw: .18, scale: [0, 2, 4, 5, 7, 9, 11], ch: [[0, 4, 7, 9], [-3, 0, 4, 7], [2, 5, 9, 12], [-5, -1, 2, 5]], chB: [[5, 9, 12, 16], [7, 11, 14, 17], [4, 7, 11, 14], [-3, 0, 4, 7]],
+      lead: ['b-b---9-7---9---c---b-9-7-------', 'a-a---8-a---c---b---a-8-b-------', 'b-b---9-7---9-b-e---c-b-c-------', 'c-c---a-8---a-c-d-b-a-8-7-------'], b2: ['e-----c---a---c-d-----b---8-----', 'b-----9-b---d---c---b-9-7-------'],
+      bass: 'x--x--o-x--x-oo-', kick: 'x-----x---x--x--', hat: 'x-xxx-xxx-xxx-xx', stab: '----x--x----x---', inst: 'blob', clones: [0, 2, -5, 7] },
   ],
   seq() { const a = this.a; if (!a || a.state !== 'running' || !this.on) return; if (this.cur !== this.area) { this.cur = this.area; this.st = 0; this.nx = Math.max(this.nx, a.currentTime + .1); } if (this.nx < a.currentTime - .3) this.nx = a.currentTime + .05; while (this.nx < a.currentTime + .22) this.stepAt(this.st++); },
   stepAt(i) {
     const S = this.SONGS[this.area], s16 = 60 / S.bpm / 4, b = i % 16, bar = Math.floor(i / 16), t = this.nx + (i % 2 ? s16 * S.sw : 0); this.nx += s16; if (b === 0) this.dl.delayTime.value = Math.min(.95, s16 * 3);
-    const M = this.mu, hz = n => 440 * 2 ** ((n - 69) / 12), V = o => this.v(Object.assign({ t, to: M }, o)), sect = Math.floor(bar / 4) % 4, chord = S.ch[bar % 4], fill = bar % 8 === 7, on = (p, c = 'x') => p[b] === c, intro = bar < 2; // form: A A B A, with lighter first bars
+    const M = this.mu, hz = n => 440 * 2 ** ((n - 69) / 12), V = o => this.v(Object.assign({ t, to: M }, o)), part = Math.floor(bar / 8) % 4, sect = S.clones ? part : Math.floor(bar / 4) % 4, chord = (S.chB && part === 2 ? S.chB : S.ch)[bar % 4], fill = bar % 8 === 7, on = (p, c = 'x') => p[b] === c, intro = bar < (S.clones ? 0 : 2); // form: A A B A, with lighter first bars
     if (on(S.kick) && !(fill && b > 11)) { V({ f: 150, f1: 44, gl: .09, d: .24, g: .95 }); V({ w: 'noise', d: .012, g: .3, c: 3000 }); }
     if ((b === 4 || b === 12) && !intro) { V({ w: 'noise', d: .15, g: .42, c: 1900, ft: 'bandpass', q: .6, rv: 1 }); V({ f: 210, f1: 150, d: .1, g: .34, w: 'triangle' }); }
     if (fill && b >= 12) V({ f: 260 - (b - 12) * 38, f1: 90, d: .16, g: .5, w: 'triangle' });
@@ -87,8 +92,14 @@ const Snd = {
     const br = S.key - 12 + chord[0]; if (S.bass[b] !== '-') { const n = br + (S.bass[b] === 'o' ? 12 : b === 14 ? 7 : 0); V({ f: hz(n), d: s16 * 1.9, g: .5, w: 'sawtooth', c: 900, c1: 160, q: 4 }); V({ f: hz(n), d: s16 * 2, g: .42 }); }
     if (on(S.stab)) for (const c of chord) V({ f: hz(S.key + 12 + c), d: S.arp ? .5 : .17, g: S.arp ? .075 : .1, w: S.arp ? 'triangle' : 'sawtooth', c: S.arp ? 3000 : 1900, c1: 600, rv: 1, det: (c % 3 - 1) * 5 });
     if (S.arp && b % 2 === 0) V({ f: hz(S.key + 24 + chord[[0, 2, 1, 3, 2, 1, 3, 2][b / 2]]), d: .2, g: .09, echo: 1, rv: 1 });
-    if (!intro) { const L = sect === 2 && bar % 4 > 1 ? S.b2[0] : S.lead[Math.floor(bar / 2) % 2], ch = L[i % 32]; if (ch && ch !== '-') { const k = parseInt(ch, 36), n = S.key + 12 + S.scale[k % 7] + 12 * Math.floor(k / 7); let len = 1; while (len < 8 && L[(i + len) % 32] === '-') len++; const f = hz(n), d = Math.min(len, 5) * s16 * 1.05 + .06;
-      if (S.inst === 'pluck') { V({ f, d: Math.min(d, .34), g: .26, w: 'square', c: 3200, c1: 700, q: 3, echo: 1 }); V({ f: f * 2, d: .1, g: .1, w: 'triangle' }); }
+    if (S.clones) { // a new clone splits off just before each part, and bubbles pop in the gaps
+      if (bar % 8 === 7 && b === 12) { V({ f: 240, f1: 760, d: .1, g: .3, w: 'triangle' }); V({ t: t + .08, f: 980, f1: 340, d: .16, g: .26 }); }
+      if (bar % 2 && (b === 11 || b === 13 || b === 14)) { const f = 420 + (b * 137 + bar * 71) % 380; V({ f, f1: f * 2.3, d: .06, g: .15, to: this.pan[1 + b % 2] }); } }
+    if (!intro) { const L = S.clones ? (part === 2 ? S.b2[(bar >> 1) % 2] : S.lead[(bar >> 1) % 4]) : sect === 2 && bar % 4 > 1 ? S.b2[0] : S.lead[Math.floor(bar / 2) % 2], ch = L[i % 32]; if (ch && ch !== '-') { const k = parseInt(ch, 36), n = S.key + 12 + S.scale[k % 7] + 12 * Math.floor(k / 7); let len = 1; while (len < 8 && L[(i + len) % 32] === '-') len++; const f = hz(n), d = Math.min(len, 5) * s16 * 1.05 + .06;
+      if (S.inst === 'blob') S.clones.slice(0, part + 1).forEach((o, q) => { // rubbery "wah" voices, each clone a little late and a little off
+        const z = k + o, h = hz(S.key + 12 + S.scale[(z % 7 + 7) % 7] + 12 * Math.floor(z / 7)), w = t + q * .014, G = q ? .62 : 1, to = this.pan[q];
+        V({ t: w, f: h * .94, f1: h, gl: .05, d: d + .06, g: .3 * G, w: 'sawtooth', c: 420, c1: 1500, q: 5, det: q * 5, at: .015, hold: d * .55, to, echo: !q, rv: 1 }); V({ t: w, f: h * .94, f1: h, gl: .05, d: d + .06, g: .2 * G, w: 'triangle', vib: 6, vd: .009, at: .015, hold: d * .55, to, rv: 1 }); });
+      else if (S.inst === 'pluck') { V({ f, d: Math.min(d, .34), g: .26, w: 'square', c: 3200, c1: 700, q: 3, echo: 1 }); V({ f: f * 2, d: .1, g: .1, w: 'triangle' }); }
       else if (S.inst === 'bell') { V({ f, d: .9, g: .26, echo: 1, rv: 1 }); V({ f: f * 2.76, d: .3, g: .06, rv: 1 }); V({ f: f * 2, d: .5, g: .08, w: 'triangle', rv: 1 }); }
       else if (S.inst === 'brass') { for (const q of [-9, 9]) V({ f, d, g: .15, w: 'sawtooth', det: q, c: 900, c1: 2600, at: .02, hold: d * .5, rv: 1 }); V({ f: f / 2, d, g: .1, w: 'square', c: 1200 }); }
       else { V({ f, d: d + .1, g: .27, w: 'triangle', vib: 5.5, vd: .008, at: .025, hold: d * .6, echo: 1, rv: 1 }); V({ f: f * 2, d: d * .7, g: .05 }); } } }
