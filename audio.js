@@ -52,6 +52,16 @@ const Snd = {
       case 'unpress': V({ f: 523, d: .1, g: .18, w: 'triangle' }); V({ t: at(.07), f: 370, d: .16, g: .18, w: 'triangle' }); break;
       case 'cp': [523, 659, 784, 1046].forEach((f, i) => { V({ t: at(i * .075), f, d: .32, g: .24, w: 'triangle' }); V({ t: at(i * .075), f: f * 3, d: .12, g: .05 }); }); break;
       case 'in': V({ f: 220, f1: 1200, d: .34, g: .26, w: 'triangle', vib: 14, vd: .08 }); [784, 988, 1175, 1568].forEach((f, i) => V({ t: at(.12 + i * .05), f: f * p, d: .26, g: .18 })); break;
+      case 'throw': V({ f: 180 * p, f1: 900 * p, d: .26, g: .34, w: 'triangle' }); V({ w: 'noise', d: .24, g: .3, c: 700, c1: 3800, ft: 'bandpass' }); break;
+      case 'grab': V({ f: 520 * p, f1: 330 * p, d: .09, g: .3, w: 'triangle' }); V({ t: at(.06), f: 420 * p, f1: 620 * p, d: .09, g: .24, w: 'triangle' }); break;
+      case 'bridge': V({ f: 170, f1: 620, d: .3, g: .3, w: 'sawtooth', c: 1500, vib: 12, vd: .06 }); break;
+      case 'shield': V({ f: 880, f1: 440, d: .3, g: .3, w: 'square', c: 2600 }); V({ f: 1760, d: .4, g: .16 }); break;
+      case 'knock': V({ f: 300, f1: 90, d: .18, g: .55, w: 'triangle' }); V({ f: 900, f1: 500, d: .12, g: .2, w: 'square', c: 2400 }); break;
+      case 'swap': V({ f: 500, f1: 1500, d: .14, g: .24 }); V({ t: at(.08), f: 1500, f1: 500, d: .16, g: .24 }); V({ w: 'noise', d: .2, g: .14, c: 5000, ft: 'highpass' }); break;
+      case 'tag': [880, 1175, 880].forEach((f, i) => V({ t: at(i * .08), f, d: .12, g: .3, w: 'square', c: 2600 })); break;
+      case 'inhale': V({ w: 'noise', d: 1.2, g: .3, c: 300, c1: 1900, ft: 'bandpass', q: 2, at: .3 }); V({ f: 90, f1: 210, d: 1.1, g: .28, w: 'sawtooth', c: 600, vib: 8, vd: .05, at: .2 }); break;
+      case 'gulp': V({ f: 420, f1: 70, d: .34, g: .7, w: 'triangle' }); V({ t: at(.25), f: 120, f1: 60, d: .4, g: .5, w: 'sawtooth', c: 500, vib: 22, vd: .2 }); break;
+      case 'bossdie': V({ w: 'noise', d: .9, g: .6, c: 2400, c1: 120 }); V({ f: 300, f1: 30, d: .9, g: .7, w: 'triangle', vib: 14, vd: .12 }); [523, 659, 784, 1046, 1318].forEach((f, i) => V({ t: at(.3 + i * .09), f, d: .5, g: .22, w: 'triangle' })); break;
       case 'win': { const s = .115; [[523, 0], [523, 1], [523, 2], [698, 3], [880, 5], [784, 6], [880, 7], [1046, 8]].forEach(([f, i]) => { const L = i === 8 ? .9 : .2; for (const m of [1, 1.2599, .5]) V({ t: at(i * s), f: f * m, d: L, g: m === 1 ? .22 : .12, w: m === .5 ? 'square' : 'sawtooth', c: 2600, c1: 900 }); }); V({ t: at(8 * s), w: 'noise', d: .8, g: .22, c: 5000, ft: 'highpass' }); break; }
     }
   },
@@ -62,6 +72,8 @@ const Snd = {
     { bpm: 132, key: 45, sw: 0, scale: [0, 1, 4, 5, 7, 8, 10], ch: [[0, 4, 7, 10], [0, 4, 7, 10], [1, 5, 8, 12], [-2, 1, 5, 8]], lead: ['7-7-8-7-9--8-7--5-5-7-5-4-------', '7-7-8-9-b--9-8-7-5-4-5-7--------'], b2: ['b-b-c-b-9-8-9-b-e---c-b-9-8-7---'], bass: 'x-xo-xx-x-xo-xo-', kick: 'x---x---x---x-x-', hat: '--x---x---x---xx', stab: '--x--x----x--x--', inst: 'brass' },
     { bpm: 122, key: 53, sw: .08, scale: [0, 2, 4, 5, 7, 9, 11], ch: [[0, 4, 7, 14], [7, 11, 14, 19], [-3, 0, 4, 11], [5, 9, 12, 16]], lead: ['4-7-9---b-9-7---9-b-e---b-------', '9-7-9---7-4-2---4-5-7---4-------'], b2: ['e---g-e-b---9-b-e---i---g-e-b---'], bass: 'x--x--x-x--x--o-', kick: 'x-----x---x-----', hat: 'x-x-x-xxx-x-x-xx', stab: '--x---x---x---x-', arp: 1, inst: 'whistle' },
     { bpm: 118, key: 50, sw: 0, scale: [0, 2, 3, 5, 7, 8, 11], ch: [[0, 3, 7, 12], [0, 3, 7, 12], [5, 8, 12, 17], [7, 11, 14, 17]], lead: ['7-9-b---7-9-b---c-b-9-8-7-------', '4-7-9---4-7-9---b-9-8-7-6-------'], b2: ['e-d-e---b-9-b---c-b-c-e-d---b---'], bass: 'x-o-x-o-x-o-x-o-', kick: 'x---x---x---x---', hat: 'xxx-xxx-xxx-xxxx', stab: '--x---x---x---x-', inst: 'pluck' },
+    { bpm: 126, key: 49, sw: .2, scale: [0, 2, 4, 6, 7, 9, 11], ch: [[0, 4, 7, 11], [2, 6, 9, 12], [0, 4, 7, 11], [-3, 1, 4, 7]], lead: ['4-6-7-9-7-6-4---b---9-7-6-7----', '7-9-b-9-7-6-4---2-4-6-4-2-------'], b2: ['e--b--9-7-9-b---e--b--g-e-------'], bass: 'x---x-x-o---x-x-', kick: 'x-----x---x-----', hat: 'x-xxx-x-x-xxx-x-', stab: '--x---x---x--x--', arp: 1, inst: 'whistle' },
+    { bpm: 140, key: 45, sw: 0, scale: [0, 2, 3, 5, 7, 8, 11], ch: [[0, 3, 7, 12], [0, 3, 7, 12], [1, 5, 8, 13], [-1, 2, 5, 8]], lead: ['7---7-9-a---9-7---7-9-b-c-b-a---', '4---4-5-7---5-4---6-7-9-b-9-----'], b2: ['e---e-d-c---b-9---b-c-e---------'], bass: 'xxoxxxoxxxoxxoxo', kick: 'x---x---x---x-x-', hat: '--x---x---x---xx', stab: 'x-----x---x-----', inst: 'brass' },
   ],
   seq() { const a = this.a; if (!a || a.state !== 'running' || !this.on) return; if (this.cur !== this.area) { this.cur = this.area; this.st = 0; this.nx = Math.max(this.nx, a.currentTime + .1); } if (this.nx < a.currentTime - .3) this.nx = a.currentTime + .05; while (this.nx < a.currentTime + .22) this.stepAt(this.st++); },
   stepAt(i) {

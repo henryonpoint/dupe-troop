@@ -1,5 +1,5 @@
 // can each gem be touched? try from every standing spot near it, with up to `n` clones stacked in the air as steps
-const { World, SHAPES } = require('../sim.js'), { LEVELS } = require('../levels.js'); const T = 48;
+const { World } = require('../modes.js'), { SHAPES } = require('../sim.js'), { LEVELS } = require('../levels.js'); const T = 48;
 function reach(li, gi, shape) {
   const w = new World(LEVELS), s = w.addSlot({ shape }); w.load(li, 1); const g = w.gems[gi], S = SHAPES[shape], lv = w.lv; let best = null;
   const solid = (x, y) => w.solid(x, y) && w.tile(x, y) !== 'K';
@@ -15,4 +15,4 @@ function reach(li, gi, shape) {
     front = nx.filter(q => free(q.x, q.y)).sort((a, b) => a.d - b.d).slice(0, 60); }
   return -1;
 }
-let bad = 0; LEVELS.forEach((l, i) => { const r = [0, 1, 2].map(g => Math.max(...[0, 3].map(sh => { const v = reach(i, g, sh); return v < 0 ? 99 : v; }))); if (r.includes(99)) bad++; console.log(String(i + 1).padStart(2), l.name.padEnd(20), r.join(' '), r.includes(99) ? '  <<<' : ''); }); console.log('problems', bad);
+let bad = 0; LEVELS.forEach((l, i) => { if (!l.gems.length) return; const r = [0, 1, 2].map(g => Math.max(...[0, 3].map(sh => { const v = reach(i, g, sh); return v < 0 ? 99 : v; }))); if (r.includes(99)) bad++; console.log(String(i + 1).padStart(2), l.name.padEnd(20), r.join(' '), r.includes(99) ? '  <<<' : ''); }); console.log('problems', bad);
