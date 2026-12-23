@@ -11,11 +11,11 @@ const POWERS = [
   ['Tough', 'Shrugs off one hit, then recharges in ten seconds'],
 ];
 const noise1 = s => { const x = Math.sin(s * 91.7 + 47.3) * 24634.63; return x - Math.floor(x); };
-const ROPE = 5 * 48;
+const ROPE = 5 * 48, ICE = [9.5, 18.5]; // tiles where Old Man Frost naps, right under his own icicles
 Object.assign(World.prototype, {
   loadModes() {
     const lv = this.lv; this.pt = lv.party || null; if (this.pt && this.pt !== 'race') this.exit = null; this.disguise = this.pt === 'tag'; this.tag = [0, -1]; this.ended = 0; this.firstFin = 0; this.bgone = new Set();
-    this.boss = lv.boss ? { kind: lv.boss, hp: 4, hits: 0, seg: [{ t: 2.5, x: 17 * T }], x: 17 * T, y: 0, w: 150, h: 128, open: false } : null;
+    this.boss = lv.boss ? { kind: lv.boss, hp: lv.boss === 'ice' || lv.boss === 'works' ? 3 : 4, pb: {}, ice: [-9, -9], face: -1, hits: 0, seg: [{ t: 2.5, x: 17 * T }], x: 17 * T, y: 12 * T - 128, w: 150, h: 128, open: false } : null;
     for (const s of this.slots) { s.score = 0; s.out = false; s.cpi = -1; s.fin = 0; s.shieldT = 0; s.carry = null; s.carryR = null; s.seq = s.seq || 0; }
   },
   pow(b, k) { return this.powers !== false && b.shape === k; },
@@ -112,26 +112,35 @@ Object.assign(World.prototype, {
 
   // ---- bosses. Where a boss is depends only on the clock and on when it was hit, so every computer agrees.
   bossAt(t) {
-    const B = this.boss, i = B.seg.length - 1, S = B.seg[i], sp = 1 + i * .14, C = 7.2 / sp, A = 3.6 * T, Z = (this.lv.w - 3.6) * T, X = (n, k) => A + noise1(i * 31 + n * 7 + k * 3.3 + 1) * (Z - A); let u = t - S.t; if (u < 0) return { x: S.x, y: 0, open: false, n: 0, stun: i > 0, warn: false, C, sp };
-    const n = Math.floor(u / C); u = (u - n * C) * sp; let x = n ? X(n - 1, 2) : S.x, y = 0, to = null, air = false; for (let k = 0; k < 3; k++) { const a = .4 + k * 1.3, b = a + .85, q = X(n, k); if (u >= b) x = q; else { if (u > a - .3) to = q; if (u > a) { const f = (u - a) / .85; y = -4 * 250 * f * (1 - f); x += (q - x) * f; air = true; } break; } }
-    return { x, y, to, air, open: u > 4.7 && u < 6.8, warn: u > 4.1 && u <= 4.7, n, C, sp };
+    const B = this.boss, i = B.seg.length - 1, S = B.seg[i], sp = 1 + i * .14, C = 7.2 / sp, A = 4.8 * T, Z = (this.lv.w - 4.8) * T, X = (n, k) => { const r = noise1(i * 31 + n * 7 + k * 3.3 + 1); return B.kind === 'ice' && k === 2 ? ICE[r > .5 ? 1 : 0] * T : A + r * (Z - A); }; let u = t - S.t; if (u < 0) return { x: S.x, y: 0, face: S.f || -1, open: false, n: 0, stun: i > 0, warn: false, C, sp };
+    const n = Math.floor(u / C); u = (u - n * C) * sp; let x = n ? X(n - 1, 2) : S.x, y = 0, to = null, air = false, face = n ? Math.sign(x - X(n - 1, 1)) || 1 : S.f || -1; for (let k = 0; k < 3; k++) { const a = .4 + k * 1.3, b = a + .85, q = X(n, k); if (u > a - .3) face = Math.sign(q - x) || face; if (u >= b) x = q; else { if (u > a - .3) to = q; if (u > a) { const f = (u - a) / .85; y = -4 * 250 * f * (1 - f); x += (q - x) * f; air = true; } break; } }
+    return { x, y, to, air, face, open: u > 4.7 && u < 6.8, warn: u > 4.1 && u <= 4.7, n, C, sp };
   },
   shots() { // everything a boss has thrown lately: arcs, droppers, columns and rollers
     const B = this.boss, i = B.seg.length - 1, S = B.seg[i], sp = 1 + i * .14, C = 7.2 / sp, out = [], fl = 12 * T; const n0 = Math.floor((this.lt - S.t) / C);
-    for (let n = Math.max(0, n0 - 1); n <= n0; n++) for (let k = 0; k < 3; k++) { const t0 = S.t + n * C + (.4 + k * 1.3 + .85) / sp, a = this.lt - t0; if (a < 0 || a > 3) continue; const bx = 3.6 * T + noise1(i * 31 + n * 7 + k * 3.3 + 1) * (this.lv.w - 7.2) * T, id = i + '_' + n + '_' + k + '_', r = q => noise1(n * 17 + k * 5 + q * 2.7 + i * 9);
+    for (let n = Math.max(0, n0 - 1); n <= n0; n++) for (let k = 0; k < 3; k++) { const t0 = S.t + n * C + (.4 + k * 1.3 + .85) / sp, a = this.lt - t0; if (a < 0 || a > 3) continue; const bx = 4.8 * T + noise1(i * 31 + n * 7 + k * 3.3 + 1) * (this.lv.w - 9.6) * T, id = i + '_' + n + '_' + k + '_', r = q => noise1(n * 17 + k * 5 + q * 2.7 + i * 9);
       if (B.kind === 'goo') [-330, -150, 150, 330].forEach((v, q) => { const y = fl - 70 - 760 * a + 750 * a * a; if (y < fl) out.push({ id: id + q, k: 'ball', x: bx + v * a, y, r: 15 }); });
       else if (B.kind === 'sky') [-1, 1].forEach((d, q) => { if (a < 2.4) out.push({ id: id + q, k: 'ball', x: bx + d * (60 + 300 * a), y: fl - 17, r: 16 }); });
       else for (let q = 0; q < 3; q++) { const x = (1.6 + r(q) * (this.lv.w - 3.2)) * T; if (B.kind === 'ice') { const f = a - .75; if (f < 0) out.push({ id: id + q, k: 'drop', x, y: T * 1.4, warn: 1 }); else if (T * 1.4 + 1000 * f * f < fl - 30) out.push({ id: id + q, k: 'drop', x, y: T * 1.4 + 1000 * f * f, r: 13 }); } else if (a < 1.5) out.push({ id: id + q, k: 'col', x, warn: a < .85, laser: B.kind === 'works' }); } }
     return out;
   },
   stepBoss() {
-    const B = this.boss; while (this.ev['h' + (B.hits + 1) + '_0'] !== undefined) { const t = this.ev['h' + (B.hits + 1) + '_0'], q = this.bossAt(t); B.hits++; B.seg.push({ t: t + 1.7, x: q.x }); this.fx.push({ k: B.hits >= B.hp ? 'bossdie' : 'gulp', x: q.x, y: 11 * T }); }
-    B.dead = B.hits >= B.hp; if (B.dead) { B.open = false; return; } const q = this.bossAt(this.lt), was = B.air; Object.assign(B, { x: q.x, y: 12 * T - B.h + q.y, to: q.to, open: q.open, warn: q.warn, air: !!q.air, stun: !!q.stun }); if (was && !B.air) this.fx.push({ k: 'slam', x: B.x, y: 12 * T, w: 160 });
-    if (B.open && !B.was) this.fx.push({ k: 'inhale', x: B.x, y: B.y }); B.was = B.open; B.shots = this.shots();
+    const B = this.boss; while (this.ev['h' + (B.hits + 1) + '_0'] !== undefined) { const t = this.ev['h' + (B.hits + 1) + '_0'], q = this.bossAt(t); B.hits++; B.seg.push({ t: t + 1.7, x: q.x, f: q.face }); this.fx.push({ k: B.hits >= B.hp ? 'bossdie' : 'gulp', kind: B.kind, x: q.x, y: 11 * T }); }
+    B.dead = B.hits >= B.hp; if (B.dead) { B.open = false; return; } const q = this.bossAt(this.lt), was = B.air; Object.assign(B, { x: q.x, y: 12 * T - B.h + q.y, to: q.to, face: q.face, open: q.open, warn: q.warn, air: !!q.air, stun: !!q.stun }); if (was && !B.air) this.fx.push({ k: 'slam', x: B.x, y: 12 * T, w: 160 });
+    if (B.kind === 'goo' && B.open && !B.was) this.fx.push({ k: 'inhale', x: B.x, y: B.y }); B.was = B.open; B.shots = this.shots();
     const box = { x: B.x - B.w / 2 + 14, y: B.y + 16, w: B.w - 28, h: B.h - 16 };
+    const win = () => this.trigger('h' + (B.hits + 1) + '_0');
+    if (B.kind === 'ice') for (let d = 0; d < 2; d++) { // each button drops the giant icicle on the far side
+      const on = !!this.pressed[2 - d]; if (on && !B.pb[d] && this.lt - B.ice[d] > 3.4) { B.ice[d] = this.lt; B['f' + d] = false; } B.pb[d] = on;
+      const f = this.lt - B.ice[d], x = ICE[d] * T, y = T * 2.9 + 1000 * f * f; if (B['f' + d] || f > 1) continue;
+      if (Math.abs(B.x - x) < 84 && y > B.y + 6) { B['f' + d] = true; this.fx.push({ k: 'shatter', x, y: B.y }); if (B.open) { win(); return; } this.fx.push({ k: 'clang', x, y: B.y }); } else if (y > 12 * T) { B['f' + d] = true; this.fx.push({ k: 'shatter', x, y: 12 * T - 10 }); }
+      else for (const b of [...this.all()]) if (b.local && b.kind === 'p' && !(b.inv > 0) && b.x < x + 20 && b.x + b.w > x - 20 && b.y < y && b.y + b.h > y - 60) this.kill(b.s, b, 'spike'); }
+    if (B.kind === 'works') { B.lit = ['1', '2', '3'].filter(k => this.pressed[k]).length; if (B.lit === 3 && !B.stun) { win(); for (const s of this.slots) { s.active = null; for (const c of [...s.clones]) this.popClone(s, c, 'zap'); } return; } }
     for (const b of [...this.all()]) { if (!b.local || b.heldBy) continue;
-      if (B.open && !b.locked && Math.abs(b.x + b.w / 2 - B.x) < T * 6) b.vx += Math.sign(B.x - b.x - b.w / 2) * 700 * DT;
-      if (overlap(b, box)) { if (B.stun) continue; if (b.kind === 'c') { if (B.open) { this.trigger('h' + (B.hits + 1) + '_0'); this.popClone(b.s, b, 'gulp'); return; } this.popClone(b.s, b, 'gulp'); continue; } if (!(b.inv > 0)) this.kill(b.s, b, 'gulp'); continue; }
+      if (B.kind === 'sky' && !B.stun && !b.locked && b.vy > 0 && b.y + b.h > B.y + 6 && b.y + b.h < B.y + 46 && Math.abs(b.x + b.w / 2 - B.x) < B.w / 2 + 6) { if (!B.open) { b.vy = -800; b.gnd = false; b.on = null; b.jumped = false; b.air = true; b.dj = true; b.inv = 1; win(); return; } if (b.kind === 'p') { if (!(b.inv > 0)) this.kill(b.s, b, 'zap'); } else this.popClone(b.s, b, 'zap'); continue; }
+      if (B.kind === 'hot' && b.thrown > 0 && !B.stun && b.x < box.x + box.w + 14 && b.x + b.w > box.x - 14 && b.y < box.y + box.h && b.y + b.h > box.y - 20) { const back = Math.sign(b.x + b.w / 2 - B.x) !== B.face; if (!back) this.fx.push({ k: 'clang', x: b.x + b.w / 2, y: b.y }); if (b.kind === 'c') this.popClone(b.s, b, 'gulp'); else { b.vx = -b.vx * .5; b.vy = -520; b.inv = 1; b.thrown = 0; } if (back) { win(); return; } continue; }
+      if (B.kind === 'goo' && B.open && !b.locked && Math.abs(b.x + b.w / 2 - B.x) < T * 6) b.vx += Math.sign(B.x - b.x - b.w / 2) * 700 * DT;
+      if (overlap(b, box)) { if (B.stun) continue; if (b.kind === 'c') { if (B.kind === 'goo' && B.open) { win(); this.popClone(b.s, b, 'gulp'); return; } this.popClone(b.s, b, 'gulp'); continue; } if (!(b.inv > 0)) this.kill(b.s, b, B.kind === 'goo' ? 'gulp' : 'squish'); continue; }
       for (const s of B.shots) { if (s.warn || this.bgone.has(s.id)) continue; const hit = s.k === 'col' ? b.x + 5 < s.x + 17 && b.x + b.w - 5 > s.x - 17 : b.x < s.x + s.r - 3 && b.x + b.w > s.x - s.r + 3 && b.y < s.y + s.r - 3 && b.y + b.h > s.y - s.r + 3; if (!hit) continue; if (b.locked) { if (s.k !== 'col') { this.bgone.add(s.id); this.fx.push({ k: 'shatter', x: s.x, y: s.y }); } continue; }
         if (s.k === 'col' && [...this.all()].some(o => o.locked && o.y + o.h < b.y + 10 && o.x < s.x + 10 && o.x + o.w > s.x - 10)) continue; if (!(b.inv > 0)) this.kill(b.s, b, s.laser ? 'zap' : B.kind === 'hot' ? 'burn' : B.kind === 'ice' ? 'spike' : 'goo'); break; } }
   },

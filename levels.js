@@ -17,6 +17,7 @@ const AREAS = [
 ];
 // Boss arena: 28 tiles wide, two ledges to hide on
 const arena = ({ r, p }) => { r(0, 12, 28, 4, '#'); r(0, 0, 1, 12, '#'); r(27, 0, 1, 12, '#'); r(0, 0, 28, 1, '#'); r(4, 10, 4, 1, '#'); r(20, 10, 4, 1, '#'); p(2, 11, 'S'); p(14, 11, 'E'); };
+const arenaIce = h => { arena(h); h.p(5, 9, '1'); h.p(22, 9, '2'); }, arenaWorks = h => { arena(h); h.p(5, 9, '1'); h.p(11, 11, '2'); h.p(22, 9, '3'); };
 function L(o, build) {
   const g = Array.from({ length: o.h }, () => Array(o.w).fill(' '));
   const r = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (g[j] && i >= 0 && i < o.w) g[j][i] = c; };
@@ -79,7 +80,7 @@ const LEVELS = [
       signs: [[6, 'Blizzard! Clones make good walls'], [31, 'No standing around'], [57, 'One more wall']] },
     ({ r, p, pit }) => { r(0, 12, 82, 4, '#'); p(3, 11, 'S'); r(12, 0, 16, 9, '#'); p(30, 11, 'C'); pit(34, 18); r(38, 12, 3, 1, 'I'); r(46, 12, 3, 1, 'I'); p(54, 11, 'C'); r(60, 8, 3, 4, '#'); p(65, 11, 'C'); p(68, 11, '1'); r(66, 0, 5, 7, '#'); p(67, 7, 'V'); p(69, 7, 'V'); r(73, 0, 1, 9, '#'); r(73, 9, 1, 3, 'a'); p(78, 11, 'E'); }),
 
-  L({ area: 1, name: 'Old Man Frost', w: 28, h: 16, par: 90, boss: 'ice', signs: [[14, 'Watch the ceiling when he lands', 5]] }, arena),
+  L({ area: 1, name: 'Old Man Frost', w: 28, h: 16, par: 90, boss: 'ice', signs: [[14, 'When he naps, press the button on the far ledge', 5]] }, arenaIce),
 
   L({ area: 2, name: 'Hot Feet', gems: [[14.5, 9.4], [32, 8.5], [58, 9.3]], par: 70, balls: [{ x: 41.3, y: 7, dy: 5.5, t: 2.6 }], w: 78, h: 16, clones: 4, jet: { on: 1.6, off: 1.5 }, jets2: { from: 52, on: 2.4, off: 1.35 },
       mp: [{ x: 27, y: 12, w: 3, dx: 6, dy: 0, t: 6 }],
@@ -104,7 +105,7 @@ const LEVELS = [
       signs: [[6, 'Climb. The sauce is climbing too.', 32]] },
     ({ r, p }) => { r(0, 0, 1, 38, '#'); r(21, 0, 1, 38, '#'); r(0, 35, 22, 3, '#'); p(3, 34, 'S'); r(12, 31, 9, 1, '#'); r(1, 27, 9, 1, '#'); r(12, 23, 9, 1, '#'); r(1, 19, 9, 1, '#'); r(12, 15, 9, 1, '#'); p(18, 14, 'C'); r(1, 11, 9, 1, '#'); p(4, 10, 'E'); }),
 
-  L({ area: 2, name: 'Chef Scorch', w: 28, h: 16, par: 90, boss: 'hot', signs: [[14, 'Move off the glowing spots', 5]] }, arena),
+  L({ area: 2, name: 'Chef Scorch', w: 28, h: 16, par: 90, boss: 'hot', signs: [[14, 'Throw clones at his back. The pan blocks the front!', 5]] }, arena),
 
   L({ area: 3, name: 'Blown Away', gems: [[15, 5.4], [31, 5.4], [59, 3]], par: 75, balls: [{ x: 76.5, y: 3, dy: 5, t: 2.8 }], w: 92, h: 18, clones: 4,
       wind: [{ x: 25, y: 5, w: 16, h: 3, fx: -5200, fy: 0, on: 2.6, off: 2.4 }, { x: 58, y: 2, w: 3, h: 14, fx: 0, fy: -3600, on: 1, off: 0 }],
@@ -132,7 +133,7 @@ const LEVELS = [
       signs: [[5, 'Catch the draft', 10], [19.5, 'Wind at your back. Leap.', 4], [54, 'Goodbye, clones', 1.2]] },
     ({ r, p }) => { r(0, 14, 9, 6, '#'); p(3, 13, 'S'); r(17, 6, 5, 2, '#'); p(19, 5, 'C'); r(28, 9, 10, 2, '#'); r(43, 9, 6, 2, '#'); p(44, 8, 'C'); p(47, 9, 'B'); r(51, 3, 6, 2, '#'); p(53, 2, 'C'); r(58, 0, 1, 20, 'X'); r(61, 5, 3, 1, 'I'); r(69, 6, 3, 1, 'I'); r(76, 7, 14, 3, '#'); p(84, 6, 'E'); }),
 
-  L({ area: 3, name: 'Sir Puffs', w: 28, h: 16, par: 90, boss: 'sky', signs: [[14, 'Send clones from up on a ledge', 5]] }, arena),
+  L({ area: 3, name: 'Sir Puffs', w: 28, h: 16, par: 90, boss: 'sky', signs: [[14, 'Jump on his head, but not when he sparks', 5]] }, arena),
 
   L({ area: 4, name: 'Assembly Required', w: 88, h: 16, par: 75, doors: { a: [1] }, gems: [[14.9, 9.4], [36, 8.7], [58, 8.7]],
       crush: [{ x: 12, y: 7, to: 12, w: 2, t: 2.6 }, { x: 17, y: 7, to: 12, w: 2, t: 2.6, ph: .5 }, { x: 68, y: 6, to: 12, w: 3, t: 2.4 }],
@@ -164,7 +165,7 @@ const LEVELS = [
       signs: [[5, 'Last shift. Everything is on.', 7], [38, 'Mind the drop', 7], [51, 'Three on the plate', 16.6], [86.5, 'Smash your way out', 16.6]] },
     ({ r, p }) => { r(0, 10, 40, 14, '#'); p(3, 9, 'S'); r(8, 0, 14, 4, '#'); r(8, 10, 13, 1, 'L'); p(23, 9, 'C'); r(25, 0, 8, 7, '#'); r(26, 10, 5, 1, 'F'); p(35, 9, 'C'); r(40, 20, 64, 4, '#'); r(40, 19, 8, 1, '^'); p(50, 19, 'C'); r(54, 8, 5, 5, '#'); r(55, 19, 3, 1, '1'); r(62, 0, 1, 17, '#'); r(62, 17, 1, 3, 'a'); p(65, 19, 'C'); r(68, 20, 14, 4, ' '); r(68, 22, 14, 2, '~'); p(84, 19, 'C'); r(90, 0, 1, 16, '#'); r(90, 16, 1, 4, 'K'); p(97, 19, 'E'); }),
 
-  L({ area: 4, name: 'The Foreman', w: 28, h: 16, par: 90, boss: 'works', signs: [[14, 'Clones block beams from above', 5]] }, arena),
+  L({ area: 4, name: 'The Foreman', w: 28, h: 16, par: 90, boss: 'works', signs: [[14, 'Hold all three buttons at once to short him out', 5]] }, arenaWorks),
 
   L({ area: 5, name: 'Trading Places', w: 64, h: 16, par: 45, swap: true, doors: { a: [1] }, gems: [[16, 8.6], [27, 9], [43, 8]],
       signs: [[7, 'Only clones fit through a clone gate'], [15.6, 'Lock one, then press T to swap'], [33.5, 'You can swap in mid air. Then jump!']] },

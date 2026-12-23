@@ -38,7 +38,7 @@ A 2D co-op platformer where you clone yourself to get through. 1 to 8 players, e
 
 ## More ways to play
 
-- **Bosses:** one at the end of each of the first five areas. Feed it four clones, each time its mouth opens.
+- **Bosses:** one at the end of each of the first five areas. Each is beaten differently: feed Big Glorp clones when he opens wide, drop icicles on Old Man Frost while he naps, throw clones at Chef Scorch's back, stomp on Sir Puffs when he is not sparking, and hold all three buttons to short out The Foreman.
 - **Party games** (two or more players): Clone Tag, King of the Goo and Sabotage Race, under Levels.
 - **Goo rope:** ties everyone together on any level. Switch it on under Levels.
 - **Level maker:** tap Make a level on the title screen. Share copies a link that opens your level.

@@ -52,7 +52,7 @@ class World {
     this.fresh(b); return b;
   }
   fresh(b) { for (const o of this.all()) if (o !== b && overlap(b, o)) b.ign.add(o.id); }
-  spawnP(s) { const ci = this.pt === 'race' ? s.cpi : this.cp, c = this.pt && ci < 0 ? { x: this.spawnX(s) - (s.shape - 3.5) * 16, y: this.spawn.y } : ci >= 0 ? this.cps[ci] : this.spawn, S = SHAPES[s.shape]; s.p = null; s.p = this.mk(s, 'p', c.x + 4 + (s.shape - 3.5) * 16, c.y + T - S.h - 2); s.dead = 0; s.inside = false; this.fx.push({ k: 'spawn', b: s.p }); }
+  spawnP(s) { const bo = this.boss && !this.boss.dead && this.boss.x < 14 * T; const ci = this.pt === 'race' ? s.cpi : this.cp, c = this.pt && ci < 0 ? { x: this.spawnX(s) - (s.shape - 3.5) * 16, y: this.spawn.y } : ci >= 0 ? this.cps[ci] : bo ? { x: 25 * T, y: this.spawn.y } : this.spawn, S = SHAPES[s.shape]; s.p = null; s.p = this.mk(s, 'p', c.x + 4 + (s.shape - 3.5) * 16, c.y + T - S.h - 2); if (this.boss) s.p.inv = 1.6; s.dead = 0; s.inside = false; this.fx.push({ k: 'spawn', b: s.p }); }
   *all() {
     for (const s of this.slots) { if (s.p && !s.dead && !s.inside && !s.out) yield s.p; yield* s.clones; }
     for (const r of this.remote.values()) yield* r.bodies.values();
