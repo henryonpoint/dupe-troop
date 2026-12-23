@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<title>Dupe Troop</title>
+<meta name="claude:search" content="Dupe Troop is a 2D co-op platformer game for 1 to 8 players. Each player is a wobbly blob in a different shape (square, circle, triangle, oval, pentagon, star, hexagon, diamond) who splits off clones, moves them into place and locks them as steps, shields and button holders. Blobs can also dash through jelly walls and drop a clone to brace a deadly fall. Five areas: slime, cracking ice, lava, windy clouds and a factory of belts, crushers and lasers. Gems unlock hats. Plays on one computer or online with a room code.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Chango;src:url(chango.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Baloo 2';src:url(baloo.woff2) format('woff2');font-weight:400 800;font-display:swap}
+:root{color-scheme:dark;--ink:#0d0a12;--hot:#ff4f6d;--sun:#ffd93d;--goo:#c3ee3e;--pan:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#19b5b0;color:var(--ink);font:600 17px/1.3 'Baloo 2',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}[hidden]{display:none!important}
+.b{min-height:50px;padding:8px 18px;border-radius:18px;background:#fff;border:4px solid var(--ink);color:var(--ink);font-weight:800;font-size:18px;line-height:1;box-shadow:0 5px 0 var(--ink)}
+.b:hover{filter:brightness(1.07)}.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.b.go{background:var(--sun)}.b.quiet{background:#d9f7ff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="cv"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.2vh,22px);padding:clamp(12px,3.4vh,40px) 16px 16px;overflow:auto;touch-action:pan-y}
+#title h1{margin:0;font:400 clamp(46px,min(11.5vw,17vh),136px)/.9 Chango,sans-serif;text-align:center;white-space:nowrap;filter:drop-shadow(0 .07em 0 var(--ink))}
+#title h1 i{font-style:normal;display:inline-block;color:var(--c);-webkit-text-stroke:.17em var(--ink);paint-order:stroke fill;transform:translateY(var(--y)) rotate(var(--r));margin:0 -.015em;animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bob{50%{translate:0 -.05em}}
+#title p{margin:clamp(6px,1.4vh,14px) 0 0;font-weight:800;font-size:clamp(17px,2.4vw,24px);line-height:1.15;text-align:center;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;letter-spacing:.01em}
+#setup{width:min(760px,100%);background:var(--pan);border:5px solid var(--ink);box-shadow:0 8px 0 var(--ink);border-radius:32px;padding:16px;display:grid;gap:14px}
+#who{display:flex;flex-wrap:wrap;gap:8px}
+#who .pl{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 12px 4px 6px;border-radius:16px;background:#eee9f7;border:4px solid transparent;text-align:left}
+#who .pl.sel{border-color:var(--ink);background:var(--sun)}#who canvas{width:38px;height:38px}
+#who b{display:block;line-height:1.1}#who small{font-size:13px;opacity:.85}#who .x{min-width:30px;min-height:36px;background:none;font-weight:800;opacity:.8}
+#shapes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#shapes button{background:#eee9f7;border-radius:20px;border:4px solid transparent;padding:4px 0 5px;font-size:15px;line-height:1.1;font-weight:800}
+#shapes button.sel{border-color:var(--ink);background:var(--sun)}#shapes button:disabled{opacity:.28;cursor:default}#shapes canvas{width:100%;max-width:70px;aspect-ratio:1;display:block;margin:auto}
+#nm{height:50px;border-radius:18px;border:4px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;padding:0 14px;width:150px;user-select:text;-webkit-user-select:text}
+#hats{gap:8px;font-weight:800}#hats .b{min-width:46px;min-height:44px;padding:0 0 4px;font-size:26px}#hatn{min-width:112px;text-align:center}#hatg{margin-left:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#cd{height:50px;width:100px;border-radius:18px;border:4px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;text-align:center;text-transform:uppercase;letter-spacing:.12em;user-select:text;-webkit-user-select:text}
+#msg{min-height:22px;font-weight:800;color:#c21f45;width:100%}
+@media(max-width:620px){#shapes{grid-template-columns:repeat(4,minmax(0,1fr))}#shapes canvas{max-width:52px}#nm{flex:1}}
+@media(max-height:560px){#title p{display:none}#title h1{font-size:44px}#setup{padding:10px;gap:8px}#shapes{grid-template-columns:repeat(8,minmax(0,1fr))}#shapes canvas{max-width:40px}}
+</style>
+<main id="title">
+  <h1 aria-label="Dupe Troop"></h1>
+  <p>Split yourself. Stand on yourself. Bring up to seven friends.</p>
+  <section id="setup" aria-label="Players">
+    <div id="who"></div>
+    <div id="shapes"></div>
+    <div class="row" id="hats"><button class="b quiet" id="hatl" aria-label="Previous hat">&lsaquo;</button><b id="hatn"></b><button class="b quiet" id="hatr" aria-label="Next hat">&rsaquo;</button><span id="hatg"></span></div>
+    <div class="row"><button class="b go" id="play">Play here</button><button class="b" id="hostb">Host online</button>
+      <span class="row" style="gap:6px"><input id="cd" maxlength="4" placeholder="Code" aria-label="Room code" autocomplete="off" spellcheck="false"><button class="b" id="joinb">Join</button></span>
+      <input id="nm" maxlength="10" placeholder="Your name" aria-label="Player name" autocomplete="off" spellcheck="false"></div>
+    <div id="msg" role="status" hidden></div>
+  </section>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#lv{position:absolute;left:14px;top:12px;display:grid;gap:8px;justify-items:start}
+.chip{background:var(--pan);border:4px solid var(--ink);border-radius:18px;padding:6px 14px;font:400 21px/1.05 Chango,sans-serif}.chip small{display:block;font:800 15px/1.2 'Baloo 2',sans-serif}
+.st{display:flex;align-items:center;gap:8px;font:800 18px/1 'Baloo 2',sans-serif;padding:4px 12px}#tm{min-width:40px;font-variant-numeric:tabular-nums}
+#says{position:absolute;right:14px;top:66px;display:grid;gap:6px}#says button{min-height:44px;padding:4px 16px;border-radius:18px;border:4px solid var(--ink);background:var(--sun);font-weight:800;font-size:17px}
+.ar small{display:block;font-size:14px;line-height:1.1;font-weight:700}
+@media(max-height:500px){#says{grid-template-columns:1fr 1fr}}
+#pips{display:flex;flex-wrap:wrap;gap:6px}.pp{display:flex;align-items:center;gap:5px;background:var(--pan);border:4px solid var(--ink);border-radius:18px;padding:2px 10px 2px 4px}.pp canvas{width:28px;height:28px}.pp i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);opacity:.3}.pp i.on{opacity:1}
+#tools{position:absolute;right:14px;top:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+#tools button{min-height:46px;padding:4px 15px;border-radius:18px;border:4px solid var(--ink);background:var(--pan);font-weight:800;font-size:17px;line-height:1}#tools button:hover{background:var(--sun)}
+#code b{letter-spacing:.1em;color:#d6204a}
+#keys{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:14px;background:var(--pan);border:4px solid var(--ink);border-radius:20px;padding:6px 16px;font-weight:800;font-size:16px;white-space:nowrap}
+#keys kbd{font:800 14px 'Baloo 2',sans-serif;background:var(--sun);border:2.5px solid var(--ink);border-radius:9px;padding:2px 8px;margin-right:5px}
+#ban{position:absolute;left:0;right:0;top:13%;text-align:center;pointer-events:none;opacity:0;transform:scale(.8);transition:.25s}
+#ban.on{opacity:1;transform:none}#ban strong{display:block;color:var(--sun);font:400 clamp(32px,6vw,66px)/1 Chango,sans-serif;-webkit-text-stroke:16px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 5px 0 var(--ink))}#ban span{display:inline-block;margin-top:8px;background:var(--pan);border:4px solid var(--ink);padding:3px 18px;border-radius:18px;font-weight:800;font-size:20px}
+#touch{position:absolute;inset:auto 0 0 0;height:190px;touch-action:none}#touch button{position:absolute;border-radius:50%;background:rgba(255,255,255,.72);border:4px solid var(--ink);font-weight:800;font-size:17px;color:var(--ink);width:74px;height:74px;touch-action:none}#touch button.dn{background:var(--sun)}
+@media(max-width:620px){#lv{top:64px}#says{top:64px}#tools{left:8px;right:8px;max-width:none;flex-wrap:nowrap}#says{grid-template-columns:1fr}#keys{display:none}#tools button{padding:6px 10px;font-size:14px}}
+#map{position:fixed;inset:0;background:rgba(13,10,18,.88);display:grid;padding:16px;overflow:auto;touch-action:pan-y}
+#map>div{margin:auto;width:min(900px,100%);display:grid;gap:16px}#map h2{margin:0;font:400 clamp(34px,7vw,60px)/1 Chango,sans-serif;text-align:center;color:var(--sun);-webkit-text-stroke:12px var(--ink);paint-order:stroke fill}
+#areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:560px){#areas{grid-template-columns:1fr}}
+.ar{align-content:start;border:5px solid var(--ink);border-radius:28px;padding:16px;display:grid;gap:8px;color:var(--ink)}.ar h3{margin:0;font:400 27px/1 Chango,sans-serif}.ar button{min-height:48px;border-radius:18px;border:4px solid var(--ink);align-items:center;font-size:18px;background:#fff;color:var(--ink);font-weight:800;text-align:left;padding:8px 14px;display:flex;justify-content:space-between;gap:8px}.ar button:hover{background:#fff}.ar button.cur{background:var(--sun)}
+</style>
+<div id="hud" hidden>
+  <div id="lv"><div class="chip"><small id="an"></small><span id="ln"></span></div><div class="chip st"><span id="tm">0:00</span><svg width="22" height="20" viewBox="-19 -15 38 34" aria-hidden="true"><path d="M-9-13H9L17-3 0 17-17-3Z" fill="#3fe6ff" stroke="#0d0a12" stroke-width="4.5" stroke-linejoin="round"/></svg><span id="gm" aria-label="Gems">0/3</span></div><div id="pips"></div></div>
+  <div id="tools"><button id="code" hidden></button><button id="say">Say</button><button id="mapb">Levels</button><button id="snd">Sound on</button><button id="quit">Quit</button></div>
+  <div id="says" hidden></div>
+  <div id="ban" aria-live="polite"><strong></strong><span></span></div>
+  <div id="keys"></div>
+  <div id="touch" hidden><button data-k="l" style="left:16px;bottom:24px" aria-label="Left">Left</button><button data-k="r" style="left:102px;bottom:24px" aria-label="Right">Right</button><button data-k="d" style="right:118px;bottom:106px;width:62px;height:62px;background:rgba(255,122,200,.85)">Dash</button><button data-k="j" style="right:16px;bottom:24px;width:88px;height:88px">Jump</button><button data-k="c" style="right:112px;bottom:20px;background:rgba(255,217,61,.85)">Clone</button><button data-k="q" style="right:46px;bottom:122px;width:58px;height:58px">Pop</button></div>
+</div>
+<div id="map" hidden><div><h2>Pick a level</h2><p style="margin:0;text-align:center;color:#fff;font-weight:800;font-size:19px">One star to finish, one for beating the time, one for no splats</p><div id="areas"></div><div class="row" style="justify-content:center"><button class="b" id="mapx">Back to the game</button></div></div></div>
+
+<script src="levels.js"></script><script src="sim.js"></script><script src="render.js"></script><script src="net.js"></script><script src="audio.js"></script><script src="main.js"></script>
+</body></html>
