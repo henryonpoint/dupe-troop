@@ -227,8 +227,7 @@ class World {
     for (const w of b.dashing ? [] : this.lv.wind) {
       if (w.off && this.lt % (w.on + w.off) >= w.on) continue;
       const z = { x: w.x * T, y: w.y * T, w: w.w * T, h: w.h * T }; if (!overlap(b, z)) continue;
-      if (w.fx && this.pow(b, 0)) continue;
-      if (w.fx) { let sh = false; for (const o of this.all()) if (o.locked && Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y) > 8) { const d = w.fx < 0 ? o.x - (b.x + b.w) : b.x - (o.x + o.w); if (d > -14 && d < T * 4) sh = true; } if (!sh) { b.vx = Math.max(-430, Math.min(430, b.vx + w.fx * DT)); b.blown = 6; } }
+      if (w.fx) { let sh = false; for (const o of this.all()) if (o.locked && Math.min(o.y + o.h, b.y + b.h) - Math.max(o.y, b.y) > 8) { const d = w.fx < 0 ? o.x - (b.x + b.w) : b.x - (o.x + o.w); if (d > -14 && d < T * 4) sh = true; } if (!sh) { const cap = this.pow(b, 0) ? 190 : 430, v = b.vx + w.fx * DT; b.vx = w.fx < 0 ? Math.min(b.vx, Math.max(-cap, v)) : Math.max(b.vx, Math.min(cap, v)); b.blown = 6; } }
       if (w.fy) { b.vy = Math.max(-430, b.vy + w.fy * DT); b.blown = 6; }
     }
     b.pushing = Math.max(0, (b.pushing || 0) - 1); b.blown = Math.max(0, (b.blown || 0) - 1);

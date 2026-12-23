@@ -59,6 +59,7 @@ const Snd = {
       case 'shield': V({ f: 880, f1: 440, d: .3, g: .3, w: 'square', c: 2600 }); V({ f: 1760, d: .4, g: .16 }); break;
       case 'knock': V({ f: 300, f1: 90, d: .18, g: .55, w: 'triangle' }); V({ f: 900, f1: 500, d: .12, g: .2, w: 'square', c: 2400 }); break;
       case 'swap': V({ f: 500, f1: 1500, d: .14, g: .24 }); V({ t: at(.08), f: 1500, f1: 500, d: .16, g: .24 }); V({ w: 'noise', d: .2, g: .14, c: 5000, ft: 'highpass' }); break;
+      case 'gust': V({ w: 'noise', d: e.d + .4, g: .34, c: 500, c1: 1100, ft: 'bandpass', q: 1.6, at: .35, hold: e.d * .7 }); V({ w: 'noise', d: e.d + .2, g: .13, c: 1500, c1: 2600, ft: 'bandpass', q: 7, at: .5, hold: e.d * .6 }); break;
       case 'tag': [880, 1175, 880].forEach((f, i) => V({ t: at(i * .08), f, d: .12, g: .3, w: 'square', c: 2600 })); break;
       case 'inhale': V({ w: 'noise', d: 1.2, g: .3, c: 300, c1: 1900, ft: 'bandpass', q: 2, at: .3 }); V({ f: 90, f1: 210, d: 1.1, g: .28, w: 'sawtooth', c: 600, vib: 8, vd: .05, at: .2 }); break;
       case 'gulp': V({ f: 420, f1: 70, d: .34, g: .7, w: 'triangle' }); V({ t: at(.25), f: 120, f1: 60, d: .4, g: .5, w: 'sawtooth', c: 500, vib: 22, vd: .2 }); break;

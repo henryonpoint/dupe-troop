@@ -27,7 +27,7 @@ A 2D co-op platformer where you clone yourself to get through. 1 to 8 players, e
 
 | Shape | Power |
 |---|---|
-| Square | Wind and belts cannot move it, and it counts as two on plates |
+| Square | Wind pushes it half as hard, belts cannot move it, and it counts as two on plates |
 | Circle | Rolls faster, and its dash sends friends flying |
 | Triangle | Clings to walls and jumps off them |
 | Oval | Hold Clone while locking to stretch the clone into a bridge |

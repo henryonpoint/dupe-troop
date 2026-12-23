@@ -1,7 +1,7 @@
 // Dupe Troop extras: throwing, shape powers, chain, swap, party games and bosses. Adds methods to World (sim.js).
 if (typeof require !== 'undefined' && typeof World === 'undefined') Object.assign(globalThis, require('./sim.js'));
 const POWERS = [
-  ['Heavyweight', 'Wind and belts cannot move you, and you count as two on plates'],
+  ['Heavyweight', 'Wind pushes you half as hard, belts cannot move you, and you count as two on plates'],
   ['Bowling ball', 'Rolls faster, and a dash sends friends flying'],
   ['Wall climber', 'Clings to walls and jumps off them'],
   ['Stretchy', 'Hold Clone when you lock to stretch into a bridge'],
@@ -80,6 +80,7 @@ Object.assign(World.prototype, {
   // ---- before and after everyone moves
   preModes() {
     this.remoteHolds();
+    for (const z of this.lv.wind) if (z.off && z.fx && this.lt % (z.on + z.off) < DT && this.slots.some(s => s.p && Math.abs(s.p.x / T - z.x - z.w / 2) < z.w / 2 + 9)) this.fx.push({ k: 'gust', d: z.on, x: 0, y: 0 });
     for (const s of this.slots) { if (s.shieldT > 0) s.shieldT -= DT; for (const b of [s.p, ...s.clones]) if (b) { if (b.kn > 0) b.kn -= DT; if (b.inv > 0) b.inv -= DT; if (b.thrown > 0) b.thrown = b.gnd ? 0 : b.thrown - DT; if (b.wjT > 0) b.wjT -= DT; if (b.wallT > 0) b.wallT -= DT; if (b.gnd) { b.dj = true; b.wj = 0; } } }
     if (this.boss) this.stepBoss();
   },
