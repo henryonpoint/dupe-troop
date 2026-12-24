@@ -132,7 +132,9 @@ class World {
     for (const q of this.crush) this.stepCrusher(q);
     for (const p of this.plats) { if (p.crush) continue; const m = p.m, k = .5 - .5 * Math.cos(this.lt / m.t * 6.2832), nx = (m.x + m.dx * k) * T, ny = (m.y + m.dy * k) * T; p.dx = nx - p.x; p.dy = ny - p.y; p.x = nx; p.y = ny; }
     for (const b of this.balls) { const m = b.m, k = .5 - .5 * Math.cos((this.lt / m.t + (m.ph || 0)) * 6.2832); b.x = (m.x + (m.dx || 0) * k) * T; b.y = (m.y + (m.dy || 0) * k) * T; }
-    if (lv.tide) { const t = lv.tide; this.tideY = (t.lo + (t.hi - t.lo) * (.5 - .5 * Math.cos(this.lt / t.t * 6.2832))) * T; }
+    if (lv.tide) { // a splat can drain the sauce: it drops back in under a second, then starts climbing again
+      const t = lv.tide, r = this.ev.t1_0; if (r !== this.drainT) { this.drainT = r; this.drainY = this.tideY; if (r !== undefined && this.lt - r < 1) this.fx.push({ k: 'drain', x: 0, y: 0 }); }
+      const u = r === undefined ? this.lt : this.lt - r - .9; this.tideY = u < 0 ? (t.lo * T + ((this.drainY ?? t.lo * T) - t.lo * T) * Math.min(1, -u / .9)) : (t.lo + (t.hi - t.lo) * (.5 - .5 * Math.cos(u / t.t * 6.2832))) * T; }
     for (const r of this.remote.values()) for (const b of r.bodies.values()) {
       const ox = b.x, oy = b.y; b.age = (b.age || 0) + DT; const e = Math.min(b.age, .12), tx = b.tx + b.vx * e, ty = b.ty + (b.locked || b.gnd ? 0 : b.vy * e);
       if (Math.abs(tx - b.x) + Math.abs(ty - b.y) > 220) { b.x = tx; b.y = ty; this.fresh(b); } else { b.x += (tx - b.x) * .35; b.y += (ty - b.y) * .4; }
@@ -170,7 +172,7 @@ class World {
     const i = s.inp, pr = s.prev, hit = k => i[k] && !pr[k]; if (this.frozen() || (this.pt && this.ended)) for (const k in i) i[k] = false;
     this.throwCtl(s, i, pr); if (hit('v')) this.swap(s); if (s.lastLock) { if (!i.c || !s.lastLock.locked) s.lastLock = null; else if ((s.lockT += DT) > .2) { this.stretch(s.lastLock); s.lastLock = null; } }
     if (s.out) { s.prev = Object.assign({}, i); return; }
-    if (s.dead) { s.dead -= DT; if (s.dead <= 0) { const c = this.cp >= 0 ? this.cps[this.cp] : this.spawn; if (this.lv.tide && c.y + T > this.tideY - 10) s.dead = .1; else this.spawnP(s); } } // wait out lava that covers the checkpoint
+    if (s.dead) { s.dead -= DT; if (s.dead <= 0) { const c = this.cp >= 0 ? this.cps[this.cp] : this.spawn; if (this.lv.tide && c.y + T > this.tideY - 10) s.dead = .05; else this.spawnP(s); } else if (this.lv.tide) { const c = this.cp >= 0 ? this.cps[this.cp] : this.spawn, D = this.lv.tide; if (c.y + T > D.hi * T && this.tideY < c.y + 3 * T && this.tideY < (D.lo - .3) * T && !(this.lt - this.ev.t1_0 < 1.2)) this.trigger('t1_0'); } } // lava that can cover the checkpoint gets drained, so nobody waits
     else if (s.inside) { if (hit('j') && !this.pt) { s.inside = false; s.p.x = this.exit.x + 28; s.p.y = this.exit.y + this.exit.h - s.p.h - 1; s.p.vy = -420; s.p.vx = -160; s.p.ign.clear(); s.noexit = .8; this.fresh(s.p); } }
     else {
       const p = s.p;
@@ -322,7 +324,7 @@ class World {
     const R = Math.round, f = b => (b.locked ? 1 : 0) | (b.gnd ? 2 : 0) | (b.face > 0 ? 4 : 0) | (b.pushing ? 8 : 0) | (b.blown ? 16 : 0) | (b.dashing ? 32 : 0) | (b.ttl && b.ttl < .7 ? 64 : 0) | (b.heldBy ? 128 : 0) | (b.inv > 0 ? 256 : 0) | (b.glide ? 512 : 0);
     const P = this.slots.map(s => [s.shape, s.name || '', R(s.p.x), R(s.p.y * 10) / 10, R(s.p.vx), R(s.p.vy), f(s.p), s.p.dir, s.out ? 3 : s.dead ? 2 : s.inside ? 1 : 0, +s.p.id.split(':').pop(), s.active ? 1 : 0, s.hat | 0, s.emoT > 0 ? s.emo : 0, this.packHold(s), R((s.score || 0) * 10) / 10]);
     const C = []; this.slots.forEach((s, i) => s.clones.forEach(c => C.push([i, +c.id.split(':').pop(), R(c.x), R(c.y * 10) / 10, R(c.vx), R(c.vy), f(c), c.dir, s.active === c ? 1 : 0, c.w])));
-    const V = {}; for (const k in this.ev) if (k[0] === 'h' || k[0] === 'g') V[k] = R(this.ev[k] * 100) / 100; for (const k in this.myEv) if (k[0] === 'g' || k[0] === 'h' || this.lt - this.myEv[k] < 7) V[k] = R(this.myEv[k] * 100) / 100; else delete this.myEv[k];
+    const V = {}; for (const k in this.ev) if (k[0] === 'h' || k[0] === 'g' || k[0] === 't') V[k] = R(this.ev[k] * 100) / 100; for (const k in this.myEv) if (k[0] === 'g' || k[0] === 'h' || this.lt - this.myEv[k] < 7) V[k] = R(this.myEv[k] * 100) / 100; else delete this.myEv[k];
     return { e: this.epoch, l: this.li, P, C, V, c: this.cp, T: this.tag };
   }
   unpack(id, m) {
@@ -342,7 +344,7 @@ class World {
     m.P.slice(0, 8).forEach((p, i) => { if (!p[8]) put(num(p[9]), 'p', r.shapes[i], p.slice(2, 8), { name: r.names[i], idle: !!p[10], hat: Math.min(20, Math.max(0, num(p[11]) | 0)), emo: num(p[12]) | 0 }); });
     (m.C || []).slice(0, 40).forEach(c => put(num(c[1]), 'c', r.shapes[num(c[0]) & 7] || 0, c.slice(2, 8), { act: !!c[8], w: Math.max(20, Math.min(120, num(c[9]) || SHAPES[r.shapes[num(c[0]) & 7] || 0].w)) }));
     for (const [k, b] of r.bodies) if (!seen.has(k)) { r.bodies.delete(k); this.fx.push({ k: b.kind === 'p' && !m.P.some(p => p[8] === 1) ? 'splat' : 'pop', x: b.x + b.w / 2, y: b.y + b.h / 2, shape: b.shape }); }
-    if (m.V && typeof m.V === 'object') for (const k of Object.keys(m.V).slice(0, 80)) if (/^[ivbkgh]\d+_\d+$/.test(k)) { const t = num(m.V[k]); if (this.ev[k] === undefined || t > this.ev[k] + .5) this.ev[k] = Math.min(t, this.lt); }
+    if (m.V && typeof m.V === 'object') for (const k of Object.keys(m.V).slice(0, 80)) if (/^[ivbkght]\d+_\d+$/.test(k)) { const t = num(m.V[k]); if (this.ev[k] === undefined || t > this.ev[k] + .5) this.ev[k] = Math.min(t, this.lt); }
     const c = num(m.c); if (c > this.cp && c < this.cps.length) this.cp = c | 0;
   }
 }

@@ -65,6 +65,7 @@ There is no build step. Open `index.html` through any web server.
 | `test/gems.js` | Checks that every gem can be reached |
 | `test/boss.js` | A robot that fights every boss |
 | `test/net.js` | Two simulated computers playing every mode together |
+| `test/lava.js` | Checks that nobody waits for lava to respawn |
 | `test/maker.js` | Checks level codes |
 
 Run any test with `node`, for example `node test/bot.js`.
