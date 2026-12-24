@@ -39,7 +39,7 @@ class World {
     this.lasers = (lv.lasers || []).map(m => { const [dx, dy] = { r: [1, 0], l: [-1, 0], d: [0, 1], u: [0, -1] }[m.d]; return { m, dx, dy, x0: (m.x + .5) * T, y0: (m.y + .5) * T, x1: 0, y1: 0 }; });
     this.gems = (lv.gems || []).map(([x, y], i) => ({ i, id: 'g' + Math.round(x * 10) + '_' + Math.round(y * 10), x: (x + .5) * T, y: (y + .5) * T, got: false }));
     this.remote.forEach(r => { r.bodies.clear(); }); this.loadModes();
-    this.slots.forEach(s => { s.clones = []; s.active = null; s.p = null; s.inside = false; s.dead = 0; this.spawnP(s); });
+    this.slots.forEach(s => { s.clones = []; s.active = null; s.p = null; s.inside = false; s.dead = 0; s.owed = 0; this.spawnP(s); });
   }
   addSlot(o) { const s = Object.assign({ i: this.slots.length, clones: [], active: null, p: null, inp: {}, prev: {}, dead: 0, inside: false, hold: 0 }, o); this.slots.push(s); if (this.lv) this.spawnP(s); return s; }
   removeSlot(s) { this.slots.splice(this.slots.indexOf(s), 1); }
@@ -160,7 +160,7 @@ class World {
     }
     for (const b of loc) this.integrate(b);
     for (const b of loc) { b.dx = b.x - b.ox; b.dy = b.y - b.oy; if (SHAPES[b.shape].roll) { b.ang += b.dx / (b.h / 2); } }
-    for (const s of this.slots) { if (s.p && this.canRecall(s.p)) s.p.clutchOK = true; for (const c of [...s.clones]) if (c.ttl && (c.ttl -= DT) <= 0) this.popClone(s, c); }
+    for (const s of this.slots) { if (s.p && (s.dead || s.inside || this.canRecall(s.p))) { s.p.clutchOK = true; s.owed = 0; } for (const c of [...s.clones]) if (c.ttl && (c.ttl -= DT) <= 0) this.popClone(s, c); }
     this.list = null; this.postModes();
     this.hazards();
     this.goals();
@@ -179,7 +179,7 @@ class World {
         if (s.carry) { const c = s.carry; if (c.kind === 'c') { this.launchBody(c, p, [0, -10]); s.carry = null; s.active = c; } }
         else if (s.active) this.lock(s);
         else if (!p.gnd && p.vy > 120 && !p.clutchOK) this.fx.push({ k: 'nope', b: p, t: 'One clutch per fall' });
-        else if (s.clones.length >= this.limit(s)) { this.fx.push({ k: 'nope', b: p, t: 'No clones left' }); }
+        else if (s.clones.length + (s.owed || 0) >= this.limit(s)) { this.fx.push({ k: 'nope', b: p, t: s.owed ? 'Land on solid ground first' : 'No clones left' }); }
         else if (!p.gnd && p.vy > 120) { // the clutch: a clone drops past you and braces on whatever is down there
           const c = this.mk(s, 'c', p.x, p.y + 6); c.face = p.face; c.clutch = true; c.vy = p.vy + 900; c.ign.add(p.id); s.clones.push(c); p.clutchOK = false; this.stats.clones++; this.fx.push({ k: 'clutch', b: c });
         }
@@ -187,8 +187,8 @@ class World {
           const c = this.mk(s, 'c', p.x, p.y); c.face = p.face; c.vy = -260; c.vx = p.vx; c.ign.add(p.id); s.clones.push(c); s.active = c; this.stats.clones++; this.fx.push({ k: 'split', b: c });
         }
       }
-      if (hit('q')) { s.hold = 0; if (s.active) this.popClone(s, s.active); else if (s.clones.length) { if (this.canRecall(p)) this.popClone(s, s.clones[s.clones.length - 1]); else this.fx.push({ k: 'nope', b: p, t: 'Get off the clones first' }); } }
-      if (i.q) { s.hold += DT; if (s.hold > .45 && s.clones.length && this.canRecall(p)) while (s.clones.length) this.popClone(s, s.clones[0]); }
+      if (hit('q')) { s.hold = 0; if (s.active) this.popClone(s, s.active); else if (s.clones.length) this.recall(s, s.clones[s.clones.length - 1]); }
+      if (i.q) { s.hold += DT; if (s.hold > .45 && s.clones.length) while (s.clones.length) this.recall(s, s.clones[0]); }
       if (hit('x')) { while (s.clones.length) this.popClone(s, s.clones[0]); this.kill(s, p, 'reset'); }
     }
     const a = s.active || s.p;
@@ -196,6 +196,8 @@ class World {
     s.prev = Object.assign({}, i); if (s.noexit) s.noexit = Math.max(0, s.noexit - DT);
   }
   // Clones can be popped only from real ground, so nobody ladders to the moon with one clone
+  // Popping always works. In the air or on top of clones, the popped one only comes back once you touch solid ground, so nobody can climb forever.
+  recall(s, c) { if (!this.canRecall(s.p)) s.owed = (s.owed || 0) + 1; this.popClone(s, c); }
   canRecall(p) { let o = p.on, n = 0; if (!p.gnd) return false; while (o && o !== 'tile' && !o.plat && n++ < 12) { if (o.kind === 'c') return false; o = o.on; } return true; }
   lock(s) { const c = s.active; if (!c) return; c.locked = true; c.vx = c.vy = 0; c.dir = 0; c.on = null; c.thrown = 0; s.active = null; if (this.pt) c.ttl = this.pt === 'tag' ? 9 : 5; s.lastLock = c; s.lockT = 0; this.fx.push({ k: 'lock', b: c }); }
 

@@ -1,0 +1,8 @@
+// Popping works anywhere, but clones popped off the ground come back only on landing.
+const { World } = require('../modes.js'), { LEVELS } = require('../levels.js'), assert = require('assert'), T = 48;
+const mk = () => { const w = new World(LEVELS), s = w.addSlot({ shape: 0 }); w.load(0, 1); const n = k => { for (let i = 0; i < k; i++) { w.step(); } }, tap = k => { s.inp[k] = true; n(1); s.inp[k] = false; n(1); }; n(30); return { w, s, n, tap }; };
+const nope = w => w.fx.some(f => f.k === 'nope');
+{ const { w, s, n, tap } = mk(); tap('c'); n(40); tap('c'); assert(s.clones[0].locked); w.fx.length = 0; s.inp.j = true; n(8); assert(!s.p.gnd); tap('q'); assert.equal(s.clones.length, 0, 'popped in the air'); assert(!nope(w)); assert.equal(s.owed, 1); s.inp.j = false; n(90); assert(s.p.gnd); assert.equal(s.owed, 0, 'back on landing'); console.log('pop while jumping: ok'); }
+{ const { w, s, n, tap } = mk(); tap('c'); n(40); const c = s.active; tap('c'); s.p.x = c.x; s.p.y = c.y - s.p.h - 1; n(10); assert.equal(s.p.on, c); tap('q'); assert.equal(s.clones.length, 0, 'popped from on top'); n(60); assert.equal(s.owed, 0); console.log('pop the one you stand on: ok'); }
+{ // try to climb forever: jump, clone, land on it, pop the old one, again
+  const { w, s, n, tap } = mk(); const y0 = s.p.y; let top = 0; for (let k = 0; k < 40; k++) { s.inp.j = true; n(14); s.inp.j = false; tap('c'); n(2); if (s.active) { s.active.x = s.p.x; s.active.y = Math.min(s.p.y + s.p.h + 2, s.active.y + 60); tap('c'); } n(30); if (s.clones.length > 1) { s.inp.q = true; n(1); s.inp.q = false; n(1); } top = Math.max(top, (y0 - s.p.y) / T); if (s.dead) break; } assert(top < 16, 'climbed ' + top); console.log('climbing by popping tops out at', top.toFixed(1), 'tiles'); }

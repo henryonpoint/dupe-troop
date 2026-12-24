@@ -38,7 +38,7 @@ Object.assign(World.prototype, {
     if (i.g && !pr.g && !s.active && !p.heldBy) {
       const near = o => o !== p && !o.heldBy && !o.held && !o.gone && Math.abs(o.x + o.w / 2 - p.x - p.w / 2) < (o.w + p.w) / 2 + 20 && Math.abs(o.y + o.h / 2 - p.y - p.h / 2) < (o.h + p.h) / 2 + 12;
       let best = null, bd = 1e9; for (const o of this.all()) { if (!near(o) || (o.kind === 'c' && o.s !== s) || o.clutch) continue; const d = Math.hypot(o.x - p.x, o.y - p.y) + (o.kind === 'c' ? 200 : 0); if (d < bd) { bd = d; best = o; } }
-      if (!best && s.clones.length < this.limit(s)) { best = this.mk(s, 'c', p.x, p.y); s.clones.push(best); this.stats.clones++; this.fx.push({ k: 'split', b: best }); }
+      if (!best && s.clones.length + (s.owed || 0) < this.limit(s)) { best = this.mk(s, 'c', p.x, p.y); s.clones.push(best); this.stats.clones++; this.fx.push({ k: 'split', b: best }); }
       if (!best) { this.fx.push({ k: 'nope', b: p, t: 'Nothing to throw' }); return; }
       s.pw = 0; if (best.local) { const S = SHAPES[best.shape]; best.wide = false; if (best.w !== S.w) { best.x += (best.w - S.w) / 2; best.w = S.w; } best.locked = false; best.ttl = 0; best.heldBy = p; best.esc = 0; s.carry = best; } else s.carryR = [best.rid, +best.id.split(':').pop(), best.id];
       this.fx.push({ k: 'grab', b: p });
